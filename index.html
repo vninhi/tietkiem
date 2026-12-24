@@ -1,0 +1,114 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Tiết kiệm">
+<link rel="apple-touch-icon" href="apple-touch-icon.png"><title>4 cuốn sổ</title>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0 auto;max-width:520px;padding:calc(24px + env(safe-area-inset-top)) 18px 40px;background:#fffafb;color:#4a1f30;font:16px/1.5 "Be Vietnam Pro",system-ui,sans-serif;touch-action:manipulation}
+h1{font-size:26px;margin:0 0 8px}.big{font-size:38px;font-weight:800}
+button,input,textarea{font:inherit}button{cursor:pointer;min-height:46px;border-radius:14px;border:1.5px solid var(--c,#b02e50);background:#fff;color:var(--c,#b02e50);font-weight:600;padding:0 14px}
+.main{background:var(--c,#b02e50);color:#fff}
+input,textarea{width:100%;min-height:48px;border:1.5px solid #dccbd1;border-radius:12px;padding:8px 12px;margin:4px 0 8px;background:#fff;color:#222}
+.book{display:block;width:100%;text-align:left;border:0;background:var(--bg);color:#2a2130;padding:16px;margin-top:12px;border-radius:20px}
+.bar{display:block;height:10px;border-radius:5px;background:#fff;margin:8px 0;border:1px solid #0001}.bar i{display:block;height:100%;border-radius:5px;background:var(--c)}
+.grid{display:grid;grid-template-columns:repeat(6,1fr);gap:7px;margin-top:12px}
+.grid button{aspect-ratio:1;min-height:0;border-radius:50%;padding:0;font-size:13px}
+.grid .on{background:var(--c);color:#fff}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px;border-bottom:1px solid #eee;padding:8px 0}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+details{margin-top:24px}summary{min-height:44px;font-weight:600}
+</style></head><body><div id="app"></div>
+<script>
+const K='tietkiem_v1';
+const DEF=[
+{t:'Dự phòng',how:'trích lương',c:'#1769aa',bg:'#e8f2fb',goal:10000000,log:[]},
+{t:'Du lịch',how:'cào mỗi tuần',c:'#0f6e56',bg:'#e1f5ee',n:52,card:1,on:[]},
+{t:'Tự thưởng',how:'nhịn mua',c:'#534ab7',bg:'#eeedfe',goal:2000000,log:[]},
+{t:'Tết và quà',how:'100 phong bì',c:'#b02e50',bg:'#ffe9ee',n:100,step:1000,on:[]}];
+const ICONS=["<path d=\"M50 14l32 11v24c0 20-14 31-32 38-18-7-32-18-32-38V25z\" fill=\"#9cc8f0\"/><g fill=\"#4a1f30\"><circle cx=\"40\" cy=\"46\" r=\"3.5\"/><circle cx=\"60\" cy=\"46\" r=\"3.5\"/></g><path d=\"M45 52q5 6 10 0\" fill=\"none\" stroke=\"#4a1f30\" stroke-width=\"2.5\" stroke-linecap=\"round\"/><g fill=\"#f47c98\" opacity=\".6\"><circle cx=\"32\" cy=\"52\" r=\"4\"/><circle cx=\"68\" cy=\"52\" r=\"4\"/></g>", "<path d=\"M38 30v-8h24v8\" fill=\"none\" stroke=\"#2f8f74\" stroke-width=\"5\"/><rect x=\"18\" y=\"29\" width=\"64\" height=\"55\" rx=\"14\" fill=\"#8fd9c1\"/><g fill=\"#4a1f30\"><circle cx=\"40\" cy=\"52\" r=\"3.5\"/><circle cx=\"60\" cy=\"52\" r=\"3.5\"/></g><path d=\"M45 58q5 6 10 0\" fill=\"none\" stroke=\"#4a1f30\" stroke-width=\"2.5\" stroke-linecap=\"round\"/><g fill=\"#f47c98\" opacity=\".6\"><circle cx=\"32\" cy=\"58\" r=\"4\"/><circle cx=\"68\" cy=\"58\" r=\"4\"/></g>", "<rect x=\"20\" y=\"38\" width=\"60\" height=\"46\" rx=\"8\" fill=\"#bdb6f5\"/><path d=\"M50 36C30 12 22 36 50 36C78 36 70 12 50 36\" fill=\"#f47c98\"/><rect x=\"16\" y=\"34\" width=\"68\" height=\"12\" rx=\"4\" fill=\"#a59df0\"/><g fill=\"#4a1f30\"><circle cx=\"40\" cy=\"60\" r=\"3.5\"/><circle cx=\"60\" cy=\"60\" r=\"3.5\"/></g><path d=\"M45 66q5 6 10 0\" fill=\"none\" stroke=\"#4a1f30\" stroke-width=\"2.5\" stroke-linecap=\"round\"/><g fill=\"#f47c98\" opacity=\".6\"><circle cx=\"32\" cy=\"66\" r=\"4\"/><circle cx=\"68\" cy=\"66\" r=\"4\"/></g>", "<rect x=\"24\" y=\"15\" width=\"52\" height=\"70\" rx=\"9\" fill=\"#ff9aae\"/><path d=\"M24 26l26 18 26-18\" fill=\"#f47c98\"/><circle cx=\"50\" cy=\"39\" r=\"9\" fill=\"#ffd54a\"/><g fill=\"#4a1f30\"><circle cx=\"40\" cy=\"60\" r=\"3.5\"/><circle cx=\"60\" cy=\"60\" r=\"3.5\"/></g><path d=\"M45 66q5 6 10 0\" fill=\"none\" stroke=\"#4a1f30\" stroke-width=\"2.5\" stroke-linecap=\"round\"/><g fill=\"#f47c98\" opacity=\".6\"><circle cx=\"32\" cy=\"66\" r=\"4\"/><circle cx=\"68\" cy=\"66\" r=\"4\"/></g>"];
+const ic=i=>`<svg viewBox="0 0 100 100" width="52" height="52" aria-hidden="true" style="vertical-align:middle;margin-right:10px">${ICONS[i]}</svg>`;
+let S,cur=-1,msg='';
+try{S=JSON.parse(localStorage.getItem(K))}catch(e){}
+if(!valid(S))S=DEF;
+function fix(){if(!S[1].card)S[1]={...DEF[1],t:S[1].t,on:[]}}
+fix();
+function monday(){const d=new Date();return Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()-(d.getDay()+6)%7)}
+const canScratch=b=>b.on.length<52&&b.on.length<(b.start?Math.round((monday()-b.start)/6048e5)+1:1);
+function nextValue(b){if(b.next)return b.next;const p=[];for(let v=65;v<=320;v+=5)p.push(v==320?310:v);
+b.on.forEach(v=>{const i=p.indexOf(v);if(i>=0)p.splice(i,1)});b.next=p[Math.random()*p.length|0];set('tietkiem_v1',JSON.stringify(S));return b.next}
+function scratch(){const cv=document.getElementById('cv');if(!cv)return;const g=cv.getContext('2d'),b=S[1];
+g.fillStyle='#c9ced3';g.fillRect(0,0,300,100);g.fillStyle='#333';g.font='600 18px sans-serif';g.textAlign='center';g.fillText('Lấy ngón tay cào ở đây',150,56);
+g.globalCompositeOperation='destination-out';let down=false,done=false;const hit=new Set();
+const move=e=>{if(!down||done)return;const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)*300/r.width,y=(e.clientY-r.top)*100/r.height;
+g.beginPath();g.arc(x,y,18,0,7);g.fill();if(x>=0&&x<300&&y>=0&&y<100)hit.add((x/30|0)+','+(y/25|0));
+if(hit.size>=18){done=true;g.clearRect(0,0,300,100);setTimeout(()=>{if(!b.next)return;if(!b.start)b.start=monday();const v=b.next;b.on.push(v);delete b.next;msg='Tuần '+b.on.length+': bỏ '+f(v*1000)+' vào sổ nhé!';save()},900)}};
+cv.onpointerdown=e=>{down=true;cv.setPointerCapture(e.pointerId);move(e)};cv.onpointermove=move;cv.onpointerup=cv.onpointercancel=()=>down=false}
+function valid(s){return Array.isArray(s)&&s.length===4&&s.every((b,i)=>b&&(i%2?Array.isArray(b.on):Array.isArray(b.log)))}
+function save(){try{localStorage.setItem(K,JSON.stringify(S))}catch(e){msg='Máy không cho lưu. Đừng dùng tab ẩn danh.'}set('tk_dirty','1');push();draw()}
+const get=k=>{try{return localStorage.getItem(k)||''}catch(e){return ''}};
+const set=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+let U=get('tk_url'),st='',queue=Promise.resolve();
+const call=(u,o)=>fetch(u,{method:'POST',body:JSON.stringify(o)}).then(r=>r.json()).then(r=>{if(!r.ok)throw 0;return r});
+function note(x){st=x;const el=document.getElementById('st');if(el)el.textContent=x}
+function push(){if(!U)return;note('Đang gửi lên Sheet…');
+queue=queue.then(()=>{const s=JSON.stringify(S);
+const sum=S.map(b=>[b.t,have(b),goal(b)]);
+const rows=S.flatMap(b=>b.card?b.on.map((v,i)=>[b.t,'',v*1000,'Tuần '+(i+1)]):b.n?[...b.on].sort((x,y)=>x-y).map(i=>[b.t,'',i*b.step,'Bông '+i*b.step/1000+'k']):b.log.map(x=>[b.t,x.d,x.v,x.note]));
+return call(U,{action:'save',data:S,sum,rows}).then(()=>{if(s===JSON.stringify(S))set('tk_dirty','');note('Đã lưu vào Sheet')})}).catch(()=>note('Chưa gửi được lên Sheet, app sẽ gửi lại sau'))}
+function connect(t){const u=val('url').trim();
+if(!/^https:\/\/script\.google\.com\/.+\/exec$/.test(u)){t.textContent='Link phải kết thúc bằng /exec';return}
+t.textContent='Đang kết nối…';
+call(u,{action:'load'}).then(r=>{
+if(valid(r.data)){const empty=S.every(b=>b.n?!b.on.length:!b.log.length);
+if(empty||confirm('Sheet đã có số liệu. Bấm OK để lấy số trên Sheet về máy.')){S=r.data;fix()}
+else if(!confirm('Vậy ghi số trên máy đè lên Sheet?')){draw();return}}
+U=u;set('tk_url',u);msg='Đã kết nối Google Sheet.';save()}).catch(()=>t.textContent='Không kết nối được, kiểm tra lại link')}
+const f=n=>Math.round(n).toLocaleString('vi-VN')+'đ';
+const esc=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
+const have=b=>b.card?b.on.reduce((a,v)=>a+v*1000,0):b.n?b.on.reduce((a,i)=>a+i*b.step,0):b.log.reduce((a,x)=>a+x.v,0);
+const goal=b=>b.card?1e7:b.n?b.n*(b.n+1)/2*b.step:b.goal;
+const bar=b=>`<span class="bar"><i style="width:${Math.min(100,have(b)/goal(b)*100||0)}%"></i></span>`;
+function draw(){
+const a=document.getElementById('app');let h=msg?`<p role="alert"><b>${msg}</b></p>`:'';msg='';
+if(cur<0){
+h+=`<h1>4 cuốn sổ của chị</h1>Đã để dành được<div class="big">${f(S.reduce((s,b)=>s+have(b),0))}</div>`;
+h+=S.map((b,i)=>`<button class="book" data-open="${i}" style="--c:${esc(b.c)};--bg:${esc(b.bg)}">${ic(i)}<b>${i+1}. ${esc(b.t)}</b>${bar(b)}<b>${f(have(b))}</b> / ${f(goal(b))}, ${esc(b.how)}</button>`).join('');
+h+=`<p id="st">${st}</p><details><summary>Google Sheet${U?' (đã kết nối)':''}</summary><input id="url" aria-label="Link Apps Script" placeholder="Dán link …/exec vào đây" value="${esc(U)}"><button data-do="link">Kết nối</button></details>`;
+h+=`<details><summary>Sao lưu và khôi phục</summary><p>Dữ liệu nằm trên điện thoại này (và trên Google Sheet nếu đã kết nối). Lâu lâu chị sao chép mã rồi dán vào Zalo "Cloud của tôi" để cất.</p><button data-do="copy">Sao chép mã sao lưu</button><textarea id="code" placeholder="Dán mã vào đây để khôi phục"></textarea><button data-do="restore">Khôi phục (ghi đè số hiện tại)</button></details>`;
+}else{
+const b=S[cur];
+h+=`<div style="--c:${esc(b.c)}"><button data-do="back">Về 4 cuốn</button><h1 style="margin-top:14px">${ic(cur)}${esc(b.t)}</h1><div class="big">${f(have(b))}</div>trên ${f(goal(b))}${bar(b)}`;
+if(have(b)>=goal(b))h+='<p><b>Đủ mục tiêu rồi, chị giỏi quá!</b></p>';
+if(b.card){
+if(canScratch(b))h+=`<p><b>Tuần ${b.on.length+1}: thẻ của chị đây</b></p><div style="position:relative;touch-action:none;user-select:none;-webkit-user-select:none"><div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:800;background:#fff;border-radius:14px">${f(nextValue(b)*1000)}</div><canvas id="cv" width="300" height="100" style="position:relative;display:block;width:100%;border-radius:14px;touch-action:none"></canvas></div>`;
+else if(b.on.length<52)h+='<p><b>Tuần này cào rồi. Thứ Hai tới chị quay lại nhé.</b></p>';
+h+=`<div class="grid">${Array.from({length:52},(_,i)=>`<div style="padding:9px 0;text-align:center;border-radius:10px;font-size:13px;border:2px solid ${i<b.on.length?'var(--c);background:#fff;font-weight:800':'#c5d3ce;background:#c5d3ce'}">${i<b.on.length?b.on[i]+'k':'T'+(i+1)}</div>`).join('')}</div>`;
+}else if(b.n){
+h+=`<p>Bỏ tiền vào sổ xong thì chạm bông đó. Chạm lại để bỏ chọn.</p>${b.n==100?'<button class="main" data-do="pick">Bốc thăm một số</button> <b id="pick"></b>':''}<div class="grid">${Array.from({length:b.n},(_,k)=>k+1).map(i=>`<button data-cell="${i}" aria-pressed="${b.on.includes(i)}" class="${b.on.includes(i)?'on':''}">${i*b.step/1000}k</button>`).join('')}</div>`;
+}else{
+h+=`<label>Số tiền<input id="v" inputmode="numeric" placeholder="50.000"></label><label>Ghi chú<input id="note" placeholder="${cur==2?'VD: nhịn trà sữa':'VD: lương tháng 12'}"></label><div class="acts"><button class="main" data-do="add">Bỏ vào sổ</button><button data-do="take">Rút ra</button></div>`;
+h+=b.log.map((x,i)=>`<div class="row"><span>${esc(x.note||(x.v>0?'Bỏ vào':'Rút ra'))}<br><small>${esc(x.d)}</small></span><b>${f(x.v)}</b><button data-del="${i}">Xóa</button></div>`).reverse().join('');
+}
+h+=`<details><summary>Đổi tên${b.n?'':' và mục tiêu'}</summary><input id="nt" aria-label="Tên cuốn" value="${esc(b.t)}">${b.n?'':`<input id="ng" aria-label="Mục tiêu" inputmode="numeric" value="${b.goal}">`}<button data-do="edit">Lưu</button></details></div>`;
+}
+a.innerHTML=h;if(cur==1)scratch()}
+const val=id=>document.getElementById(id).value;
+const num=id=>parseInt(val(id).replace(/\D/g,''),10)||0;
+document.getElementById('app').onclick=e=>{
+const t=e.target.closest('button');if(!t)return;const d=t.dataset,b=S[cur];
+if(d.open){cur=+d.open;draw();scrollTo(0,0)}
+else if(d.cell){const i=+d.cell;b.on=b.on.includes(i)?b.on.filter(x=>x!==i):[...b.on,i];save()}
+else if(d.del){if(t.textContent=='Xóa'){t.textContent='Xóa thật?';return}b.log.splice(+d.del,1);save()}
+else if(d.do=='back'){cur=-1;draw();scrollTo(0,0)}
+else if(d.do=='add'||d.do=='take'){let v=num('v');if(!v){t.textContent='Nhập số tiền trước';return}
+if(d.do=='take'){if(v>have(b)){t.textContent='Sổ không đủ';return}v=-v}
+b.log.push({v,note:val('note').trim(),d:new Date().toLocaleDateString('vi-VN')});save()}
+else if(d.do=='pick'){const r=[];for(let i=1;i<=100;i++)if(!b.on.includes(i))r.push(i);document.getElementById('pick').textContent=r.length?'Bông '+r[Math.random()*r.length|0]+'k':'Đã xong hết!'}
+else if(d.do=='edit'){b.t=val('nt').trim()||b.t;if(!b.n)b.goal=num('ng')||b.goal;save()}
+else if(d.do=='link'){connect(t)}
+else if(d.do=='copy'){const s=JSON.stringify(S),c=document.getElementById('code');c.value=s;navigator.clipboard?.writeText(s).then(()=>t.textContent='Đã sao chép',()=>{c.select();t.textContent='Giữ vào ô dưới để chép'})}
+else if(d.do=='restore'){try{const s=JSON.parse(val('code'));if(!valid(s))throw 0;S=s;fix();msg='Đã khôi phục.';save()}catch(x){t.textContent='Mã không đúng, chị dán lại'}}
+};
+draw();if(get('tk_dirty'))push();
+</script></body></html>
