@@ -2,10 +2,10 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Tiết kiệm">
 <link rel="apple-touch-icon" href="apple-touch-icon.png"><title>4 cuốn sổ</title>
-<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box}[hidden]{display:none!important}
-body{margin:0 auto;max-width:520px;padding:calc(24px + env(safe-area-inset-top)) 18px 40px;background:#fffafb;color:#4a1f30;font:16px/1.5 "Be Vietnam Pro",system-ui,sans-serif;touch-action:manipulation}
+body{margin:0 auto;max-width:520px;padding:calc(24px + env(safe-area-inset-top)) 18px 40px;min-height:100vh;background:#ffd9e2 radial-gradient(#fff 3px,transparent 4px);background-size:28px 28px;color:#4a1f30;font:500 16px/1.4 "Baloo 2",system-ui,sans-serif;touch-action:manipulation}
 h1{font-size:26px;margin:0 0 8px}.big{font-size:38px;font-weight:800}
 button,input,textarea{font:inherit}button{cursor:pointer;min-height:46px;border-radius:14px;border:1.5px solid var(--c,#b02e50);background:#fff;color:var(--c,#b02e50);font-weight:600;padding:0 14px}
 .main{background:var(--c,#b02e50);color:#fff}
@@ -18,6 +18,10 @@ input,textarea{width:100%;min-height:48px;border:1.5px solid #dccbd1;border-radi
 .row{display:flex;justify-content:space-between;align-items:center;gap:8px;border-bottom:1px solid #eee;padding:8px 0}
 .acts{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
 details{margin-top:24px}summary{min-height:44px;font-weight:600}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
+.tile{background:#fff;border:0;border-radius:28px;padding:12px 6px;color:#4a1f30;min-width:0}.tile svg{display:block;margin:0 auto}.tile b{display:block;font-size:17px}
+.add{display:block;width:100%;min-height:56px;margin:18px 0 6px;border:0;border-radius:28px;background:#f47c98;color:#4a1f30;font-size:18px;font-weight:800;box-shadow:0 5px 0 #d45c7a}
+.panel{background:#fff;border-radius:24px;padding:14px 16px}details{background:#fff;border-radius:18px;padding:4px 14px;margin-top:14px}summary{padding-top:8px}
 </style></head><body><div id="app"></div>
 <script>
 const K='tietkiem_v1';
@@ -77,17 +81,19 @@ const f=n=>Math.round(n).toLocaleString('vi-VN')+'đ';
 const esc=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
 const have=b=>b.card?b.on.reduce((a,v)=>a+v*1000,0):b.n?b.on.reduce((a,i)=>a+val1(b,i)*1000,0):b.log.reduce((a,x)=>a+x.v,0);
 const goal=b=>b.card?b.goal||1e7:b.n?b.goal||5050000:b.goal;
+const jar=(b,i)=>{const p=Math.min(100,Math.round(have(b)/goal(b)*100)||0),c=['#9cc8f0','#8fd9c1','#bdb6f5','#ff9aae'][i],y=89-Math.max(have(b)?3:0,Math.round(68*p/100));
+return `<svg viewBox="0 0 100 100" width="112" height="112" aria-hidden="true"><rect x="30" y="6" width="40" height="12" rx="5" fill="#c99a5b"/><rect x="18" y="17" width="64" height="76" rx="22" fill="#fff"/><clipPath id="j${i}"><rect x="22" y="21" width="56" height="68" rx="18"/></clipPath><rect x="22" y="${y}" width="56" height="${89-y}" fill="${c}" opacity=".55" clip-path="url(#j${i})"/><rect x="18" y="17" width="64" height="76" rx="22" fill="none" stroke="${c}" stroke-width="4"/><g fill="#4a1f30"><circle cx="41" cy="48" r="3"/><circle cx="59" cy="48" r="3"/></g><path d="M45 54q5 5 10 0" fill="none" stroke="#4a1f30" stroke-width="2.2" stroke-linecap="round"/><g fill="#f47c98" opacity=".55"><circle cx="33" cy="54" r="4"/><circle cx="67" cy="54" r="4"/></g></svg>`};
+const pct=b=>Math.min(100,Math.round(have(b)/goal(b)*100)||0);
 const bar=b=>`<span class="bar"><i style="width:${Math.min(100,have(b)/goal(b)*100||0)}%"></i></span>`;
 function draw(){
 const a=document.getElementById('app');let h=msg?`<p role="alert"><b>${msg}</b></p>`:'';msg='';
 if(cur<0){
-h+=`<h1>4 cuốn sổ của chị</h1>Đã để dành được<div class="big">${f(S.reduce((s,b)=>s+have(b),0))}</div>`;
-h+=S.map((b,i)=>`<button class="book" data-open="${i}" style="--c:${esc(b.c)};--bg:${esc(b.bg)}">${ic(i)}<b>${i+1}. ${esc(b.t)}</b>${bar(b)}<b>${f(have(b))}</b> / ${f(goal(b))}, ${esc(b.how)}</button>`).join('');
+h+=`<div style="text-align:center"><h1>Sổ hồng của chị</h1><div class="big">${f(S.reduce((s,b)=>s+have(b),0))}</div></div><div class="tiles">${S.map((b,i)=>`<button class="tile" data-open="${i}">${jar(b,i)}<b>${esc(b.t)} · ${pct(b)}%</b>${f(have(b))}</button>`).join('')}</div><button class="add" data-do="choose">+ Bỏ tiền nè</button><div id="ch" class="panel" hidden><b>Bỏ vào hũ nào?</b><div class="acts">${S.map((b,i)=>`<button data-open="${i}">${esc(b.t)}</button>`).join('')}</div></div>`;
 h+=`<p id="st">${st}</p><details><summary>Google Sheet${U?' (đã kết nối)':''}</summary><input id="url" aria-label="Link Apps Script" placeholder="Dán link …/exec vào đây" value="${esc(U)}"><button data-do="link">Kết nối</button></details>`;
 h+=`<details><summary>Sao lưu và khôi phục</summary><p>Dữ liệu nằm trên điện thoại này (và trên Google Sheet nếu đã kết nối). Lâu lâu chị sao chép mã rồi dán vào Zalo "Cloud của tôi" để cất.</p><button data-do="copy">Sao chép mã sao lưu</button><textarea id="code" placeholder="Dán mã vào đây để khôi phục"></textarea><button data-do="restore">Khôi phục (ghi đè số hiện tại)</button></details>`;
 }else{
 const b=S[cur];
-h+=`<div style="--c:${esc(b.c)}"><button data-do="back">Về 4 cuốn</button><h1 style="margin-top:14px">${ic(cur)}${esc(b.t)}</h1><div class="big">${f(have(b))}</div>trên ${f(goal(b))}${bar(b)}`;
+h+=`<div class="panel" style="--c:${esc(b.c)}"><button data-do="back">Về 4 cuốn</button><h1 style="margin-top:14px">${ic(cur)}${esc(b.t)}</h1><div class="big">${f(have(b))}</div>trên ${f(goal(b))}${bar(b)}`;
 if(have(b)>=goal(b))h+='<p><b>Đủ mục tiêu rồi, chị giỏi quá!</b></p>';
 if(b.card){
 if(canScratch(b))h+=`<p><b>Tuần ${b.on.length+1}: thẻ của chị đây</b></p><div style="position:relative;touch-action:none;user-select:none;-webkit-user-select:none"><div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:800;background:#fff;border-radius:14px">${f(nextValue(b)*1000)}</div><canvas id="cv" width="300" height="100" style="position:relative;display:block;width:100%;border-radius:14px;touch-action:none"></canvas></div>`;
@@ -119,6 +125,7 @@ else if(d.do=='edit'){const G=num('ng');if(G&&G!=goal(b)&&!setGoal(b,G)){t.textC
 else if(d.do=='ask'||d.do=='no'){document.getElementById('rs').hidden=d.do=='no'}
 else if(d.do=='reset'){reset(b);msg='Đã reset cuốn này.';save();scrollTo(0,0)}
 else if(d.do=='link'){connect(t)}
+else if(d.do=='choose'){const c=document.getElementById('ch');c.hidden=!c.hidden;if(!c.hidden)c.scrollIntoView({block:'nearest'})}
 else if(d.do=='copy'){const s=JSON.stringify(S),c=document.getElementById('code');c.value=s;navigator.clipboard?.writeText(s).then(()=>t.textContent='Đã sao chép',()=>{c.select();t.textContent='Giữ vào ô dưới để chép'})}
 else if(d.do=='restore'){try{const s=JSON.parse(val('code'));if(!valid(s))throw 0;S=s;fix();msg='Đã khôi phục.';save()}catch(x){t.textContent='Mã không đúng, chị dán lại'}}
 };
