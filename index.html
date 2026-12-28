@@ -29,6 +29,8 @@ body{position:fixed;inset:0;max-width:none;min-height:0;padding:0;margin:0}
 .home h1{margin:0}.home .tiles{gap:12px;margin-top:8px}.home .tile{padding:8px 4px}.home .tile svg{width:min(112px,13vh);height:min(112px,13vh)}
 .home .add{margin:auto 0 14px;flex:none;min-height:52px}.two{display:flex;gap:12px}.two button{flex:1;border:0;background:#fff;color:#4a1f30}
 .pop{position:fixed;inset:0;z-index:2;background:#4a1f3080;padding:calc(24px + env(safe-area-inset-top)) 18px 18px;overflow-y:auto}.pop>div{max-width:480px;margin:0 auto}
+.nhome{position:fixed;z-index:1;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));width:72px;height:72px;padding:0;border-radius:36px;border:4px solid #fff;background:#f47c98;color:#4a1f30;box-shadow:0 5px 0 #d45c7a;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:12px;font-weight:800;line-height:1.1}
+#app:not(.home){padding-bottom:calc(110px + env(safe-area-inset-bottom))}
 </style></head><body><div id="app"></div>
 <script>
 const K='tietkiem_v1';
@@ -37,7 +39,7 @@ const DEF=[
 {t:'Du lịch',how:'cào mỗi tuần',c:'#0f6e56',bg:'#e1f5ee',n:52,card:1,on:[]},
 {t:'Tự thưởng',how:'nhịn mua',c:'#534ab7',bg:'#eeedfe',goal:2000000,log:[]},
 {t:'Tết và quà',how:'100 phong bì',c:'#b02e50',bg:'#ffe9ee',n:100,step:1000,on:[]}];
-const ICONS=["<path d=\"M50 14l32 11v24c0 20-14 31-32 38-18-7-32-18-32-38V25z\" fill=\"#9cc8f0\"/><g fill=\"#4a1f30\"><circle cx=\"40\" cy=\"46\" r=\"3.5\"/><circle cx=\"60\" cy=\"46\" r=\"3.5\"/></g><path d=\"M45 52q5 6 10 0\" fill=\"none\" stroke=\"#4a1f30\" stroke-width=\"2.5\" stroke-linecap=\"round\"/><g fill=\"#f47c98\" opacity=\".6\"><circle cx=\"32\" cy=\"52\" r=\"4\"/><circle cx=\"68\" cy=\"52\" r=\"4\"/></g>", "<path d=\"M38 30v-8h24v8\" fill=\"none\" stroke=\"#2f8f74\" stroke-width=\"5\"/><rect x=\"18\" y=\"29\" width=\"64\" height=\"55\" rx=\"14\" fill=\"#8fd9c1\"/><g fill=\"#4a1f30\"><circle cx=\"40\" cy=\"52\" r=\"3.5\"/><circle cx=\"60\" cy=\"52\" r=\"3.5\"/></g><path d=\"M45 58q5 6 10 0\" fill=\"none\" stroke=\"#4a1f30\" stroke-width=\"2.5\" stroke-linecap=\"round\"/><g fill=\"#f47c98\" opacity=\".6\"><circle cx=\"32\" cy=\"58\" r=\"4\"/><circle cx=\"68\" cy=\"58\" r=\"4\"/></g>", "<rect x=\"20\" y=\"38\" width=\"60\" height=\"46\" rx=\"8\" fill=\"#bdb6f5\"/><path d=\"M50 36C30 12 22 36 50 36C78 36 70 12 50 36\" fill=\"#f47c98\"/><rect x=\"16\" y=\"34\" width=\"68\" height=\"12\" rx=\"4\" fill=\"#a59df0\"/><g fill=\"#4a1f30\"><circle cx=\"40\" cy=\"60\" r=\"3.5\"/><circle cx=\"60\" cy=\"60\" r=\"3.5\"/></g><path d=\"M45 66q5 6 10 0\" fill=\"none\" stroke=\"#4a1f30\" stroke-width=\"2.5\" stroke-linecap=\"round\"/><g fill=\"#f47c98\" opacity=\".6\"><circle cx=\"32\" cy=\"66\" r=\"4\"/><circle cx=\"68\" cy=\"66\" r=\"4\"/></g>", "<rect x=\"24\" y=\"15\" width=\"52\" height=\"70\" rx=\"9\" fill=\"#ff9aae\"/><path d=\"M24 26l26 18 26-18\" fill=\"#f47c98\"/><circle cx=\"50\" cy=\"39\" r=\"9\" fill=\"#ffd54a\"/><g fill=\"#4a1f30\"><circle cx=\"40\" cy=\"60\" r=\"3.5\"/><circle cx=\"60\" cy=\"60\" r=\"3.5\"/></g><path d=\"M45 66q5 6 10 0\" fill=\"none\" stroke=\"#4a1f30\" stroke-width=\"2.5\" stroke-linecap=\"round\"/><g fill=\"#f47c98\" opacity=\".6\"><circle cx=\"32\" cy=\"66\" r=\"4\"/><circle cx=\"68\" cy=\"66\" r=\"4\"/></g>"];
+const ICONS=["<path d=\"M50 14l32 11v24c0 20-14 31-32 38-18-7-32-18-32-38V25z\" fill=\"#9cc8f0\"/>", "<path d=\"M38 30v-8h24v8\" fill=\"none\" stroke=\"#2f8f74\" stroke-width=\"5\"/><rect x=\"18\" y=\"29\" width=\"64\" height=\"55\" rx=\"14\" fill=\"#8fd9c1\"/>", "<rect x=\"20\" y=\"38\" width=\"60\" height=\"46\" rx=\"8\" fill=\"#bdb6f5\"/><path d=\"M50 36C30 12 22 36 50 36C78 36 70 12 50 36\" fill=\"#f47c98\"/><rect x=\"16\" y=\"34\" width=\"68\" height=\"12\" rx=\"4\" fill=\"#a59df0\"/>", "<rect x=\"24\" y=\"15\" width=\"52\" height=\"70\" rx=\"9\" fill=\"#ff9aae\"/><path d=\"M24 26l26 18 26-18\" fill=\"#f47c98\"/><circle cx=\"50\" cy=\"39\" r=\"9\" fill=\"#ffd54a\"/>"];
 const ic=i=>`<svg viewBox="0 0 100 100" width="52" height="52" aria-hidden="true" style="vertical-align:middle;margin-right:10px">${ICONS[i]}</svg>`;
 let S,cur=-1,msg='';
 try{S=JSON.parse(localStorage.getItem(K))}catch(e){}
@@ -62,7 +64,7 @@ g.fillStyle='#c9ced3';g.fillRect(0,0,300,100);g.fillStyle='#333';g.font='600 18p
 g.globalCompositeOperation='destination-out';let down=false,done=false;const hit=new Set();
 const move=e=>{if(!down||done)return;const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)*300/r.width,y=(e.clientY-r.top)*100/r.height;
 g.beginPath();g.arc(x,y,18,0,7);g.fill();if(x>=0&&x<300&&y>=0&&y<100)hit.add((x/30|0)+','+(y/25|0));
-if(hit.size>=18){done=true;g.clearRect(0,0,300,100);setTimeout(()=>{if(!b.next)return;if(!b.start)b.start=monday();const v=b.next;b.on.push(v);delete b.next;msg='Tuần '+b.on.length+': bỏ '+f(v*1000)+' vào sổ nhé!';save()},900)}};
+if(hit.size>=18){done=true;g.clearRect(0,0,300,100);setTimeout(()=>{if(!b.next)return;if(!b.start)b.start=monday();const v=b.next;b.on.push(v);delete b.next;save()},900)}};
 cv.onpointerdown=e=>{down=true;cv.setPointerCapture(e.pointerId);move(e)};cv.onpointermove=move;cv.onpointerup=cv.onpointercancel=()=>down=false}
 function valid(s){return Array.isArray(s)&&s.length===4&&s.every((b,i)=>b&&(i%2?Array.isArray(b.on):Array.isArray(b.log)))}
 function save(){try{localStorage.setItem(K,JSON.stringify(S))}catch(e){msg='Máy không cho lưu. Đừng dùng tab ẩn danh.'}set('tk_dirty','1');push();draw()}
@@ -83,25 +85,24 @@ call(u,{action:'load'}).then(r=>{
 if(valid(r.data)){const empty=S.every(b=>b.n?!b.on.length:!b.log.length);
 if(empty||confirm('Sheet đã có số liệu. Bấm OK để lấy số trên Sheet về máy.')){S=r.data;fix()}
 else if(!confirm('Vậy ghi số trên máy đè lên Sheet?')){draw();return}}
-U=u;set('tk_url',u);msg='Đã kết nối Google Sheet.';save()}).catch(()=>t.textContent='Không kết nối được, kiểm tra lại link')}
+U=u;set('tk_url',u);save()}).catch(()=>t.textContent='Không kết nối được, kiểm tra lại link')}
 const f=n=>Math.round(n).toLocaleString('vi-VN')+'đ';
 const esc=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
 const have=b=>b.card?b.on.reduce((a,v)=>a+v*1000,0):b.n?b.on.reduce((a,i)=>a+val1(b,i)*1000,0):b.log.reduce((a,x)=>a+x.v,0);
 const goal=b=>b.card?b.goal||1e7:b.n?b.goal||5050000:b.goal;
 const jar=(b,i)=>{const p=Math.min(100,Math.round(have(b)/goal(b)*100)||0),c=['#9cc8f0','#8fd9c1','#bdb6f5','#ff9aae'][i],y=89-Math.max(have(b)?3:0,Math.round(68*p/100));
-return `<svg viewBox="0 0 100 100" width="112" height="112" aria-hidden="true"><rect x="30" y="6" width="40" height="12" rx="5" fill="#c99a5b"/><rect x="18" y="17" width="64" height="76" rx="22" fill="#fff"/><clipPath id="j${i}"><rect x="22" y="21" width="56" height="68" rx="18"/></clipPath><rect x="22" y="${y}" width="56" height="${89-y}" fill="${c}" opacity=".55" clip-path="url(#j${i})"/><rect x="18" y="17" width="64" height="76" rx="22" fill="none" stroke="${c}" stroke-width="4"/><g fill="#4a1f30"><circle cx="41" cy="48" r="3"/><circle cx="59" cy="48" r="3"/></g><path d="M45 54q5 5 10 0" fill="none" stroke="#4a1f30" stroke-width="2.2" stroke-linecap="round"/><g fill="#f47c98" opacity=".55"><circle cx="33" cy="54" r="4"/><circle cx="67" cy="54" r="4"/></g></svg>`};
+return `<svg viewBox="0 0 100 100" width="112" height="112" aria-hidden="true"><rect x="30" y="6" width="40" height="12" rx="5" fill="#c99a5b"/><rect x="18" y="17" width="64" height="76" rx="22" fill="#fff"/><clipPath id="j${i}"><rect x="22" y="21" width="56" height="68" rx="18"/></clipPath><rect x="22" y="${y}" width="56" height="${89-y}" fill="${c}" opacity=".55" clip-path="url(#j${i})"/><rect x="18" y="17" width="64" height="76" rx="22" fill="none" stroke="${c}" stroke-width="4"/><svg x="30" y="35" width="40" height="40" viewBox="10 8 80 84">${ICONS[i]}</svg></svg>`};
 const pct=b=>Math.min(100,Math.round(have(b)/goal(b)*100)||0);
 const bar=b=>`<span class="bar"><i style="width:${Math.min(100,have(b)/goal(b)*100||0)}%"></i></span>`;
 function draw(){
 const a=document.getElementById('app');let h=msg?`<p role="alert"><b>${msg}</b></p>`:'';msg='';
 if(cur<0){
-h+=`<div style="text-align:center"><h1>Sổ hồng của chị</h1><div class="big">${f(S.reduce((s,b)=>s+have(b),0))}</div></div><div class="tiles">${S.map((b,i)=>`<button class="tile" data-open="${i}">${jar(b,i)}<b>${esc(b.t)} · ${pct(b)}%</b>${f(have(b))}</button>`).join('')}</div><button class="add" data-do="choose">+ Bỏ tiền nè</button><div class="two"><button data-pop="gs">Google Sheet${U?' ✓':''}</button><button data-pop="bk">Sao lưu</button></div>
-<div id="ch" class="pop" hidden><div class="panel"><b>Bỏ vào hũ nào?</b><div class="acts">${S.map((b,i)=>`<button data-open="${i}">${esc(b.t)}</button>`).join('')}</div><button data-shut="ch">Đóng</button></div></div>
+h+=`<div style="text-align:center"><h1>Sổ hồng của chị</h1><div class="big">${f(S.reduce((s,b)=>s+have(b),0))}</div></div><div class="tiles">${S.map((b,i)=>`<button class="tile" data-open="${i}">${jar(b,i)}<b>${esc(b.t)} · ${pct(b)}%</b>${f(have(b))}</button>`).join('')}</div><div class="two"><button data-pop="gs">Google Sheet${U?' ✓':''}</button><button data-pop="bk">Sao lưu</button></div>
 <div id="gs" class="pop" hidden><div class="panel"><b>Google Sheet${U?' (đã kết nối)':''}</b><p id="st">${st}</p><input id="url" aria-label="Link Apps Script" placeholder="Dán link …/exec vào đây" value="${esc(U)}"><div class="acts"><button data-do="link">Kết nối</button><button data-shut="gs">Đóng</button></div></div></div>
 <div id="bk" class="pop" hidden><div class="panel"><b>Sao lưu và khôi phục</b><p>Lâu lâu chị sao chép mã rồi dán vào Zalo "Cloud của tôi" để cất.</p><button data-do="copy">Sao chép mã sao lưu</button><textarea id="code" placeholder="Dán mã vào đây để khôi phục"></textarea><div class="acts"><button data-do="restore">Khôi phục (ghi đè số hiện tại)</button><button data-shut="bk">Đóng</button></div></div></div>`;
 }else{
 const b=S[cur];
-h+=`<div class="panel" style="--c:${esc(b.c)}"><button data-do="back">Về 4 cuốn</button><h1 style="margin-top:14px">${ic(cur)}${esc(b.t)}</h1><div class="big">${f(have(b))}</div>trên ${f(goal(b))}${bar(b)}`;
+h+=`<div class="panel" style="--c:${esc(b.c)}"><button class="nhome" data-do="back"><svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8v9a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1z" fill="#fff" stroke="#4a1f30" stroke-width="2" stroke-linejoin="round"/></svg>Home</button><h1 style="margin-top:0">${ic(cur)}${esc(b.t)}</h1><div class="big">${f(have(b))}</div>trên ${f(goal(b))}${bar(b)}`;
 if(have(b)>=goal(b))h+='<p><b>Đủ mục tiêu rồi, chị giỏi quá!</b></p>';
 if(b.card){
 if(canScratch(b))h+=`<p><b>Tuần ${b.on.length+1}: thẻ của chị đây</b></p><div style="position:relative;touch-action:none;user-select:none;-webkit-user-select:none"><div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:800;background:#fff;border-radius:14px">${f(nextValue(b)*1000)}</div><canvas id="cv" width="300" height="100" style="position:relative;display:block;width:100%;border-radius:14px;touch-action:none"></canvas></div>`;
@@ -113,8 +114,8 @@ h+=`<p>Bỏ tiền vào sổ xong thì chạm bông đó. Chạm lại để b�
 h+=`<label>Số tiền<input id="v" inputmode="numeric" placeholder="50.000"></label><label>Ghi chú<input id="note" placeholder="${cur==2?'VD: nhịn trà sữa':'VD: lương tháng 12'}"></label><div class="acts"><button class="main" data-do="add">Bỏ vào sổ</button><button data-do="take">Rút ra</button></div>`;
 h+=b.log.map((x,i)=>`<div class="row"><span>${esc(x.note||(x.v>0?'Bỏ vào':'Rút ra'))}<br><small>${esc(x.d)}</small></span><b>${f(x.v)}</b><button data-del="${i}">Xóa</button></div>`).reverse().join('');
 }
-h+=`<div style="background:#fff;border-radius:20px;padding:16px;margin-top:28px"><b>Sửa cuốn này</b><label style="display:block;margin-top:8px">Tên cuốn<input id="nt" value="${esc(b.t)}"></label><label>Tổng tiền mục tiêu<input id="ng" inputmode="numeric" value="${goal(b).toLocaleString('vi-VN')}"></label>${b.n?'<p><small>'+(b.card?'Thẻ đã cào':'Phong bì đã bỏ')+' giữ nguyên, phần còn lại tự chia cho đủ tổng mới.</small></p>':''}<button class="main" data-do="edit">Lưu</button></div>
-<div class="acts"><button data-do="ask" style="--c:#b3261e">Reset cuốn này</button></div><div id="rs" hidden style="border:1.5px solid #b3261e;border-radius:20px;padding:16px;--c:#b3261e"><b>Reset cuốn này?</b><p>Số đã để dành về 0 và làm lại từ đầu. Tên và mục tiêu giữ nguyên.</p><div class="acts"><button class="main" data-do="reset">Reset, làm lại từ 0</button><button data-do="no">Thôi</button></div></div></div>`;
+h+=`<details><summary>Sửa / Reset cuốn này</summary><div><label style="display:block;margin-top:8px">Tên cuốn<input id="nt" value="${esc(b.t)}"></label><label>Tổng tiền mục tiêu<input id="ng" inputmode="numeric" value="${goal(b).toLocaleString('vi-VN')}"></label>${b.n?'<p><small>'+(b.card?'Thẻ đã cào':'Phong bì đã bỏ')+' giữ nguyên, phần còn lại tự chia cho đủ tổng mới.</small></p>':''}<button class="main" data-do="edit">Lưu</button></div>
+<div class="acts"><button data-do="ask" style="--c:#b3261e">Reset cuốn này</button></div><div id="rs" hidden style="border:1.5px solid #b3261e;border-radius:20px;padding:16px;--c:#b3261e"><b>Reset cuốn này?</b><p>Số đã để dành về 0 và làm lại từ đầu. Tên và mục tiêu giữ nguyên.</p><div class="acts"><button class="main" data-do="reset">Reset, làm lại từ 0</button><button data-do="no">Thôi</button></div></div></details></div>`;
 }
 a.className=cur<0?'home':'';a.innerHTML=h;if(cur==1)scratch()}
 const val=id=>document.getElementById(id).value;
@@ -131,13 +132,12 @@ else if(d.do=='add'||d.do=='take'){let v=num('v');if(!v){t.textContent='Nhập s
 if(d.do=='take'){if(v>have(b)){t.textContent='Sổ không đủ';return}v=-v}
 b.log.push({v,note:val('note').trim(),d:new Date().toLocaleDateString('vi-VN')});save()}
 else if(d.do=='pick'){const r=[];for(let i=1;i<=100;i++)if(!b.on.includes(i))r.push(i);document.getElementById('pick').textContent=r.length?'Bông '+val1(b,r[Math.random()*r.length|0])+'k':'Đã xong hết!'}
-else if(d.do=='edit'){const G=num('ng');if(G&&G!=goal(b)&&!setGoal(b,G)){t.textContent='Số này nhỏ quá hoặc cuốn đã đầy';return}b.t=val('nt').trim()||b.t;msg='Đã lưu.';save();(document.getElementById('app').scrollTop=0)}
+else if(d.do=='edit'){const G=num('ng');if(G&&G!=goal(b)&&!setGoal(b,G)){t.textContent='Số này nhỏ quá hoặc cuốn đã đầy';return}b.t=val('nt').trim()||b.t;save();(document.getElementById('app').scrollTop=0)}
 else if(d.do=='ask'||d.do=='no'){document.getElementById('rs').hidden=d.do=='no'}
-else if(d.do=='reset'){reset(b);msg='Đã reset cuốn này.';save();(document.getElementById('app').scrollTop=0)}
+else if(d.do=='reset'){reset(b);save();(document.getElementById('app').scrollTop=0)}
 else if(d.do=='link'){connect(t)}
-else if(d.do=='choose'){document.getElementById('ch').hidden=false}
 else if(d.do=='copy'){const s=JSON.stringify(S),c=document.getElementById('code');c.value=s;navigator.clipboard?.writeText(s).then(()=>t.textContent='Đã sao chép',()=>{c.select();t.textContent='Giữ vào ô dưới để chép'})}
-else if(d.do=='restore'){try{const s=JSON.parse(val('code'));if(!valid(s))throw 0;S=s;fix();msg='Đã khôi phục.';save()}catch(x){t.textContent='Mã không đúng, chị dán lại'}}
+else if(d.do=='restore'){try{const s=JSON.parse(val('code'));if(!valid(s))throw 0;S=s;fix();save()}catch(x){t.textContent='Mã không đúng, chị dán lại'}}
 };
 draw();if(get('tk_dirty'))push();
 </script></body></html>
