@@ -35,8 +35,17 @@ function fix(){if(!S[1].card)S[1]={...DEF[1],t:S[1].t,on:[]}}
 fix();
 function monday(){const d=new Date();return Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()-(d.getDay()+6)%7)}
 const canScratch=b=>b.on.length<52&&b.on.length<(b.start?Math.round((monday()-b.start)/6048e5)+1:1);
-function nextValue(b){if(b.next)return b.next;const p=[];for(let v=65;v<=320;v+=5)p.push(v==320?310:v);
-b.on.forEach(v=>{const i=p.indexOf(v);if(i>=0)p.splice(i,1)});b.next=p[Math.random()*p.length|0];set('tietkiem_v1',JSON.stringify(S));return b.next}
+function nextValue(b){if(b.next)return b.next;const left=52-b.on.length,R=goal(b)/1000-b.on.reduce((a,v)=>a+v,0);
+let v=left==1?R:Math.max(5,Math.min(Math.round(R/left*(.35+Math.random()*1.3)/5)*5,R-5*(left-1)));
+b.next=v;set('tietkiem_v1',JSON.stringify(S));return v}
+const val1=(b,i)=>b.vals?b.vals[i-1]:i;
+function split(b,G){const free=[];let done=0;for(let i=1;i<=100;i++)b.on.includes(i)?done+=val1(b,i):free.push(i);
+const R=G/1000-done;if(!free.length||R<free.length)return false;
+const W=free.reduce((a,i)=>a+i,0),v=Array.from({length:100},(_,k)=>val1(b,k+1));let used=0;
+free.forEach(i=>{v[i-1]=1+Math.floor((R-free.length)*i/W);used+=v[i-1]});v[free[free.length-1]-1]+=R-used;b.vals=v;b.goal=G;return true}
+function setGoal(b,G){if(b.card){G=Math.round(G/5000)*5000;if(G/1000-b.on.reduce((a,v)=>a+v,0)<5*(52-b.on.length)||b.on.length>=52)return false;b.goal=G;delete b.next;return true}
+if(b.n)return split(b,Math.round(G/1000)*1000);b.goal=G;return true}
+function reset(b){if(b.n){b.on=[];delete b.start;delete b.next;if(!b.card){const G=goal(b);delete b.vals;if(G!=5050000)split(b,G)}}else b.log=[]}
 function scratch(){const cv=document.getElementById('cv');if(!cv)return;const g=cv.getContext('2d'),b=S[1];
 g.fillStyle='#c9ced3';g.fillRect(0,0,300,100);g.fillStyle='#333';g.font='600 18px sans-serif';g.textAlign='center';g.fillText('Lấy ngón tay cào ở đây',150,56);
 g.globalCompositeOperation='destination-out';let down=false,done=false;const hit=new Set();
@@ -54,7 +63,7 @@ function note(x){st=x;const el=document.getElementById('st');if(el)el.textConten
 function push(){if(!U)return;note('Đang gửi lên Sheet…');
 queue=queue.then(()=>{const s=JSON.stringify(S);
 const sum=S.map(b=>[b.t,have(b),goal(b)]);
-const rows=S.flatMap(b=>b.card?b.on.map((v,i)=>[b.t,'',v*1000,'Tuần '+(i+1)]):b.n?[...b.on].sort((x,y)=>x-y).map(i=>[b.t,'',i*b.step,'Bông '+i*b.step/1000+'k']):b.log.map(x=>[b.t,x.d,x.v,x.note]));
+const rows=S.flatMap(b=>b.card?b.on.map((v,i)=>[b.t,'',v*1000,'Tuần '+(i+1)]):b.n?[...b.on].sort((x,y)=>x-y).map(i=>[b.t,'',val1(b,i)*1000,'Phong bì '+i]):b.log.map(x=>[b.t,x.d,x.v,x.note]));
 return call(U,{action:'save',data:S,sum,rows}).then(()=>{if(s===JSON.stringify(S))set('tk_dirty','');note('Đã lưu vào Sheet')})}).catch(()=>note('Chưa gửi được lên Sheet, app sẽ gửi lại sau'))}
 function connect(t){const u=val('url').trim();
 if(!/^https:\/\/script\.google\.com\/.+\/exec$/.test(u)){t.textContent='Link phải kết thúc bằng /exec';return}
@@ -66,8 +75,8 @@ else if(!confirm('Vậy ghi số trên máy đè lên Sheet?')){draw();return}}
 U=u;set('tk_url',u);msg='Đã kết nối Google Sheet.';save()}).catch(()=>t.textContent='Không kết nối được, kiểm tra lại link')}
 const f=n=>Math.round(n).toLocaleString('vi-VN')+'đ';
 const esc=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
-const have=b=>b.card?b.on.reduce((a,v)=>a+v*1000,0):b.n?b.on.reduce((a,i)=>a+i*b.step,0):b.log.reduce((a,x)=>a+x.v,0);
-const goal=b=>b.card?1e7:b.n?b.n*(b.n+1)/2*b.step:b.goal;
+const have=b=>b.card?b.on.reduce((a,v)=>a+v*1000,0):b.n?b.on.reduce((a,i)=>a+val1(b,i)*1000,0):b.log.reduce((a,x)=>a+x.v,0);
+const goal=b=>b.card?b.goal||1e7:b.n?b.goal||5050000:b.goal;
 const bar=b=>`<span class="bar"><i style="width:${Math.min(100,have(b)/goal(b)*100||0)}%"></i></span>`;
 function draw(){
 const a=document.getElementById('app');let h=msg?`<p role="alert"><b>${msg}</b></p>`:'';msg='';
@@ -85,12 +94,13 @@ if(canScratch(b))h+=`<p><b>Tuần ${b.on.length+1}: thẻ của chị đây</b><
 else if(b.on.length<52)h+='<p><b>Tuần này cào rồi. Thứ Hai tới chị quay lại nhé.</b></p>';
 h+=`<div class="grid">${Array.from({length:52},(_,i)=>`<div style="padding:9px 0;text-align:center;border-radius:10px;font-size:13px;border:2px solid ${i<b.on.length?'var(--c);background:#fff;font-weight:800':'#c5d3ce;background:#c5d3ce'}">${i<b.on.length?b.on[i]+'k':'T'+(i+1)}</div>`).join('')}</div>`;
 }else if(b.n){
-h+=`<p>Bỏ tiền vào sổ xong thì chạm bông đó. Chạm lại để bỏ chọn.</p>${b.n==100?'<button class="main" data-do="pick">Bốc thăm một số</button> <b id="pick"></b>':''}<div class="grid">${Array.from({length:b.n},(_,k)=>k+1).map(i=>`<button data-cell="${i}" aria-pressed="${b.on.includes(i)}" class="${b.on.includes(i)?'on':''}">${i*b.step/1000}k</button>`).join('')}</div>`;
+h+=`<p>Bỏ tiền vào sổ xong thì chạm bông đó. Chạm lại để bỏ chọn.</p>${b.n==100?'<button class="main" data-do="pick">Bốc thăm một số</button> <b id="pick"></b>':''}<div class="grid">${Array.from({length:b.n},(_,k)=>k+1).map(i=>`<button data-cell="${i}" aria-pressed="${b.on.includes(i)}" class="${b.on.includes(i)?'on':''}">${val1(b,i)}k</button>`).join('')}</div>`;
 }else{
 h+=`<label>Số tiền<input id="v" inputmode="numeric" placeholder="50.000"></label><label>Ghi chú<input id="note" placeholder="${cur==2?'VD: nhịn trà sữa':'VD: lương tháng 12'}"></label><div class="acts"><button class="main" data-do="add">Bỏ vào sổ</button><button data-do="take">Rút ra</button></div>`;
 h+=b.log.map((x,i)=>`<div class="row"><span>${esc(x.note||(x.v>0?'Bỏ vào':'Rút ra'))}<br><small>${esc(x.d)}</small></span><b>${f(x.v)}</b><button data-del="${i}">Xóa</button></div>`).reverse().join('');
 }
-h+=`<details><summary>Đổi tên${b.n?'':' và mục tiêu'}</summary><input id="nt" aria-label="Tên cuốn" value="${esc(b.t)}">${b.n?'':`<input id="ng" aria-label="Mục tiêu" inputmode="numeric" value="${b.goal}">`}<button data-do="edit">Lưu</button></details></div>`;
+h+=`<div style="background:#fff;border-radius:20px;padding:16px;margin-top:28px"><b>Sửa cuốn này</b><label style="display:block;margin-top:8px">Tên cuốn<input id="nt" value="${esc(b.t)}"></label><label>Tổng tiền mục tiêu<input id="ng" inputmode="numeric" value="${goal(b).toLocaleString('vi-VN')}"></label>${b.n?'<p><small>'+(b.card?'Thẻ đã cào':'Phong bì đã bỏ')+' giữ nguyên, phần còn lại tự chia cho đủ tổng mới.</small></p>':''}<button class="main" data-do="edit">Lưu</button></div>
+<div class="acts"><button data-do="ask" style="--c:#b3261e">Reset cuốn này</button></div><div id="rs" hidden style="border:1.5px solid #b3261e;border-radius:20px;padding:16px;--c:#b3261e"><b>Reset cuốn này?</b><p>Số đã để dành về 0 và làm lại từ đầu. Tên và mục tiêu giữ nguyên.</p><div class="acts"><button class="main" data-do="reset">Reset, làm lại từ 0</button><button data-do="no">Thôi</button></div></div></div>`;
 }
 a.innerHTML=h;if(cur==1)scratch()}
 const val=id=>document.getElementById(id).value;
@@ -104,8 +114,10 @@ else if(d.do=='back'){cur=-1;draw();scrollTo(0,0)}
 else if(d.do=='add'||d.do=='take'){let v=num('v');if(!v){t.textContent='Nhập số tiền trước';return}
 if(d.do=='take'){if(v>have(b)){t.textContent='Sổ không đủ';return}v=-v}
 b.log.push({v,note:val('note').trim(),d:new Date().toLocaleDateString('vi-VN')});save()}
-else if(d.do=='pick'){const r=[];for(let i=1;i<=100;i++)if(!b.on.includes(i))r.push(i);document.getElementById('pick').textContent=r.length?'Bông '+r[Math.random()*r.length|0]+'k':'Đã xong hết!'}
-else if(d.do=='edit'){b.t=val('nt').trim()||b.t;if(!b.n)b.goal=num('ng')||b.goal;save()}
+else if(d.do=='pick'){const r=[];for(let i=1;i<=100;i++)if(!b.on.includes(i))r.push(i);document.getElementById('pick').textContent=r.length?'Bông '+val1(b,r[Math.random()*r.length|0])+'k':'Đã xong hết!'}
+else if(d.do=='edit'){const G=num('ng');if(G&&G!=goal(b)&&!setGoal(b,G)){t.textContent='Số này nhỏ quá hoặc cuốn đã đầy';return}b.t=val('nt').trim()||b.t;msg='Đã lưu.';save();scrollTo(0,0)}
+else if(d.do=='ask'||d.do=='no'){document.getElementById('rs').hidden=d.do=='no'}
+else if(d.do=='reset'){reset(b);msg='Đã reset cuốn này.';save();scrollTo(0,0)}
 else if(d.do=='link'){connect(t)}
 else if(d.do=='copy'){const s=JSON.stringify(S),c=document.getElementById('code');c.value=s;navigator.clipboard?.writeText(s).then(()=>t.textContent='Đã sao chép',()=>{c.select();t.textContent='Giữ vào ô dưới để chép'})}
 else if(d.do=='restore'){try{const s=JSON.parse(val('code'));if(!valid(s))throw 0;S=s;fix();msg='Đã khôi phục.';save()}catch(x){t.textContent='Mã không đúng, chị dán lại'}}
