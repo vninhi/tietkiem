@@ -22,6 +22,13 @@ details{margin-top:24px}summary{min-height:44px;font-weight:600}
 .tile{background:#fff;border:0;border-radius:28px;padding:12px 6px;color:#4a1f30;min-width:0}.tile svg{display:block;margin:0 auto}.tile b{display:block;font-size:17px}
 .add{display:block;width:100%;min-height:56px;margin:18px 0 6px;border:0;border-radius:28px;background:#f47c98;color:#4a1f30;font-size:18px;font-weight:800;box-shadow:0 5px 0 #d45c7a}
 .panel{background:#fff;border-radius:24px;padding:14px 16px}details{background:#fff;border-radius:18px;padding:4px 14px;margin-top:14px}summary{padding-top:8px}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+body{position:fixed;inset:0;max-width:none;min-height:0;padding:0;margin:0}
+#app{height:100%;max-width:520px;margin:0 auto;overflow-y:auto;overscroll-behavior:none;padding:calc(14px + env(safe-area-inset-top)) 18px calc(16px + env(safe-area-inset-bottom))}
+#app.home{display:flex;flex-direction:column;overflow:hidden}
+.home h1{margin:0}.home .tiles{gap:12px;margin-top:8px}.home .tile{padding:8px 4px}.home .tile svg{width:min(112px,13vh);height:min(112px,13vh)}
+.home .add{margin:auto 0 14px;flex:none;min-height:52px}.two{display:flex;gap:12px}.two button{flex:1;border:0;background:#fff;color:#4a1f30}
+.pop{position:fixed;inset:0;z-index:2;background:#4a1f3080;padding:calc(24px + env(safe-area-inset-top)) 18px 18px;overflow-y:auto}.pop>div{max-width:480px;margin:0 auto}
 </style></head><body><div id="app"></div>
 <script>
 const K='tietkiem_v1';
@@ -88,9 +95,10 @@ const bar=b=>`<span class="bar"><i style="width:${Math.min(100,have(b)/goal(b)*1
 function draw(){
 const a=document.getElementById('app');let h=msg?`<p role="alert"><b>${msg}</b></p>`:'';msg='';
 if(cur<0){
-h+=`<div style="text-align:center"><h1>Sổ hồng của chị</h1><div class="big">${f(S.reduce((s,b)=>s+have(b),0))}</div></div><div class="tiles">${S.map((b,i)=>`<button class="tile" data-open="${i}">${jar(b,i)}<b>${esc(b.t)} · ${pct(b)}%</b>${f(have(b))}</button>`).join('')}</div><button class="add" data-do="choose">+ Bỏ tiền nè</button><div id="ch" class="panel" hidden><b>Bỏ vào hũ nào?</b><div class="acts">${S.map((b,i)=>`<button data-open="${i}">${esc(b.t)}</button>`).join('')}</div></div>`;
-h+=`<p id="st">${st}</p><details><summary>Google Sheet${U?' (đã kết nối)':''}</summary><input id="url" aria-label="Link Apps Script" placeholder="Dán link …/exec vào đây" value="${esc(U)}"><button data-do="link">Kết nối</button></details>`;
-h+=`<details><summary>Sao lưu và khôi phục</summary><p>Dữ liệu nằm trên điện thoại này (và trên Google Sheet nếu đã kết nối). Lâu lâu chị sao chép mã rồi dán vào Zalo "Cloud của tôi" để cất.</p><button data-do="copy">Sao chép mã sao lưu</button><textarea id="code" placeholder="Dán mã vào đây để khôi phục"></textarea><button data-do="restore">Khôi phục (ghi đè số hiện tại)</button></details>`;
+h+=`<div style="text-align:center"><h1>Sổ hồng của chị</h1><div class="big">${f(S.reduce((s,b)=>s+have(b),0))}</div></div><div class="tiles">${S.map((b,i)=>`<button class="tile" data-open="${i}">${jar(b,i)}<b>${esc(b.t)} · ${pct(b)}%</b>${f(have(b))}</button>`).join('')}</div><button class="add" data-do="choose">+ Bỏ tiền nè</button><div class="two"><button data-pop="gs">Google Sheet${U?' ✓':''}</button><button data-pop="bk">Sao lưu</button></div>
+<div id="ch" class="pop" hidden><div class="panel"><b>Bỏ vào hũ nào?</b><div class="acts">${S.map((b,i)=>`<button data-open="${i}">${esc(b.t)}</button>`).join('')}</div><button data-shut="ch">Đóng</button></div></div>
+<div id="gs" class="pop" hidden><div class="panel"><b>Google Sheet${U?' (đã kết nối)':''}</b><p id="st">${st}</p><input id="url" aria-label="Link Apps Script" placeholder="Dán link …/exec vào đây" value="${esc(U)}"><div class="acts"><button data-do="link">Kết nối</button><button data-shut="gs">Đóng</button></div></div></div>
+<div id="bk" class="pop" hidden><div class="panel"><b>Sao lưu và khôi phục</b><p>Lâu lâu chị sao chép mã rồi dán vào Zalo "Cloud của tôi" để cất.</p><button data-do="copy">Sao chép mã sao lưu</button><textarea id="code" placeholder="Dán mã vào đây để khôi phục"></textarea><div class="acts"><button data-do="restore">Khôi phục (ghi đè số hiện tại)</button><button data-shut="bk">Đóng</button></div></div></div>`;
 }else{
 const b=S[cur];
 h+=`<div class="panel" style="--c:${esc(b.c)}"><button data-do="back">Về 4 cuốn</button><h1 style="margin-top:14px">${ic(cur)}${esc(b.t)}</h1><div class="big">${f(have(b))}</div>trên ${f(goal(b))}${bar(b)}`;
@@ -108,24 +116,26 @@ h+=b.log.map((x,i)=>`<div class="row"><span>${esc(x.note||(x.v>0?'Bỏ vào':'R�
 h+=`<div style="background:#fff;border-radius:20px;padding:16px;margin-top:28px"><b>Sửa cuốn này</b><label style="display:block;margin-top:8px">Tên cuốn<input id="nt" value="${esc(b.t)}"></label><label>Tổng tiền mục tiêu<input id="ng" inputmode="numeric" value="${goal(b).toLocaleString('vi-VN')}"></label>${b.n?'<p><small>'+(b.card?'Thẻ đã cào':'Phong bì đã bỏ')+' giữ nguyên, phần còn lại tự chia cho đủ tổng mới.</small></p>':''}<button class="main" data-do="edit">Lưu</button></div>
 <div class="acts"><button data-do="ask" style="--c:#b3261e">Reset cuốn này</button></div><div id="rs" hidden style="border:1.5px solid #b3261e;border-radius:20px;padding:16px;--c:#b3261e"><b>Reset cuốn này?</b><p>Số đã để dành về 0 và làm lại từ đầu. Tên và mục tiêu giữ nguyên.</p><div class="acts"><button class="main" data-do="reset">Reset, làm lại từ 0</button><button data-do="no">Thôi</button></div></div></div>`;
 }
-a.innerHTML=h;if(cur==1)scratch()}
+a.className=cur<0?'home':'';a.innerHTML=h;if(cur==1)scratch()}
 const val=id=>document.getElementById(id).value;
 const num=id=>parseInt(val(id).replace(/\D/g,''),10)||0;
 document.getElementById('app').onclick=e=>{
 const t=e.target.closest('button');if(!t)return;const d=t.dataset,b=S[cur];
-if(d.open){cur=+d.open;draw();scrollTo(0,0)}
+if(d.pop){document.getElementById(d.pop).hidden=false}
+else if(d.shut){document.getElementById(d.shut).hidden=true}
+else if(d.open){cur=+d.open;draw();(document.getElementById('app').scrollTop=0)}
 else if(d.cell){const i=+d.cell;b.on=b.on.includes(i)?b.on.filter(x=>x!==i):[...b.on,i];save()}
 else if(d.del){if(t.textContent=='Xóa'){t.textContent='Xóa thật?';return}b.log.splice(+d.del,1);save()}
-else if(d.do=='back'){cur=-1;draw();scrollTo(0,0)}
+else if(d.do=='back'){cur=-1;draw();(document.getElementById('app').scrollTop=0)}
 else if(d.do=='add'||d.do=='take'){let v=num('v');if(!v){t.textContent='Nhập số tiền trước';return}
 if(d.do=='take'){if(v>have(b)){t.textContent='Sổ không đủ';return}v=-v}
 b.log.push({v,note:val('note').trim(),d:new Date().toLocaleDateString('vi-VN')});save()}
 else if(d.do=='pick'){const r=[];for(let i=1;i<=100;i++)if(!b.on.includes(i))r.push(i);document.getElementById('pick').textContent=r.length?'Bông '+val1(b,r[Math.random()*r.length|0])+'k':'Đã xong hết!'}
-else if(d.do=='edit'){const G=num('ng');if(G&&G!=goal(b)&&!setGoal(b,G)){t.textContent='Số này nhỏ quá hoặc cuốn đã đầy';return}b.t=val('nt').trim()||b.t;msg='Đã lưu.';save();scrollTo(0,0)}
+else if(d.do=='edit'){const G=num('ng');if(G&&G!=goal(b)&&!setGoal(b,G)){t.textContent='Số này nhỏ quá hoặc cuốn đã đầy';return}b.t=val('nt').trim()||b.t;msg='Đã lưu.';save();(document.getElementById('app').scrollTop=0)}
 else if(d.do=='ask'||d.do=='no'){document.getElementById('rs').hidden=d.do=='no'}
-else if(d.do=='reset'){reset(b);msg='Đã reset cuốn này.';save();scrollTo(0,0)}
+else if(d.do=='reset'){reset(b);msg='Đã reset cuốn này.';save();(document.getElementById('app').scrollTop=0)}
 else if(d.do=='link'){connect(t)}
-else if(d.do=='choose'){const c=document.getElementById('ch');c.hidden=!c.hidden;if(!c.hidden)c.scrollIntoView({block:'nearest'})}
+else if(d.do=='choose'){document.getElementById('ch').hidden=false}
 else if(d.do=='copy'){const s=JSON.stringify(S),c=document.getElementById('code');c.value=s;navigator.clipboard?.writeText(s).then(()=>t.textContent='Đã sao chép',()=>{c.select();t.textContent='Giữ vào ô dưới để chép'})}
 else if(d.do=='restore'){try{const s=JSON.parse(val('code'));if(!valid(s))throw 0;S=s;fix();msg='Đã khôi phục.';save()}catch(x){t.textContent='Mã không đúng, chị dán lại'}}
 };
