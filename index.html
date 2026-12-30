@@ -95,11 +95,15 @@ const goal=b=>b.card?b.goal||1e7:b.n?b.goal||5050000:b.goal;
 const jar=(b,i)=>{const p=Math.min(100,Math.round(have(b)/goal(b)*100)||0),c=['#9cc8f0','#8fd9c1','#bdb6f5','#ff9aae'][i],y=89-Math.max(have(b)?3:0,Math.round(68*p/100));
 return `<svg viewBox="0 0 100 100" width="112" height="112" aria-hidden="true"><rect x="30" y="6" width="40" height="12" rx="5" fill="#c99a5b"/><rect x="18" y="17" width="64" height="76" rx="22" fill="#fff"/><clipPath id="j${i}"><rect x="22" y="21" width="56" height="68" rx="18"/></clipPath><rect x="22" y="${y}" width="56" height="${89-y}" fill="${c}" opacity=".55" clip-path="url(#j${i})"/><rect x="18" y="17" width="64" height="76" rx="22" fill="none" stroke="${c}" stroke-width="4"/><svg x="30" y="35" width="40" height="40" viewBox="10 8 80 84">${ICONS[i]}</svg></svg>`};
 const pct=b=>Math.min(100,Math.round(have(b)/goal(b)*100)||0);
+const PIG='<circle cx="100" cy="16" r="13" fill="#ffd54a" stroke="#d99a1b" stroke-width="3"/><path d="M48 62l2-34 30 18zM152 62l-2-34-30 18z" fill="#f7a8b8"/><ellipse cx="100" cy="92" rx="76" ry="58" fill="#f7a8b8"/><rect x="82" y="36" width="36" height="7" rx="3" fill="#7a2b42"/><g fill="#4a1f30"><circle cx="70" cy="80" r="6"/><circle cx="130" cy="80" r="6"/></g><ellipse cx="100" cy="104" rx="24" ry="17" fill="#ee8ba0"/><g fill="#7a2b42"><circle cx="92" cy="104" r="4"/><circle cx="108" cy="104" r="4"/></g><g fill="#f47c98" opacity=".6"><circle cx="50" cy="102" r="10"/><circle cx="150" cy="102" r="10"/></g><path d="M56 140h24v16H56zM120 140h24v16h-24z" fill="#ee8ba0"/>';
+const LV=['Heo con','Heo mũm mĩm','Heo tròn','Heo ú'];
+function pig(b){const p=have(b)/goal(b)*100||0,l=Math.min(3,Math.floor(p/25)),w=170+l*30;
+return `<div style="text-align:center"><b style="font-size:20px">${LV[l]}</b><svg viewBox="0 0 200 160" width="${w}" height="${w*.8}" role="img" aria-label="Heo đất" style="display:block;margin:6px auto;max-width:100%">${PIG}</svg><div><b style="font-size:32px">${f(have(b))}</b> / ${f(goal(b))}</div>${bar(b)}${l<3?`<div>Thêm ${f(Math.ceil(goal(b)*(l+1)/4)-have(b))} nữa là thành “${LV[l+1]}”.</div>`:''}<p style="margin:12px 0 6px"><b>Cho heo ăn</b></p><div style="display:flex;gap:8px">${[20,50,100].map(k=>`<button style="flex:1;padding:0" data-feed="${k}">${k}k</button>`).join('')}<button style="flex:1;padding:0" data-do="other">Khác</button></div></div>`}
 const bar=b=>`<span class="bar"><i style="width:${Math.min(100,have(b)/goal(b)*100||0)}%"></i></span>`;
 function draw(){
 const a=document.getElementById('app');let h=msg?`<p role="alert"><b>${msg}</b></p>`:'';msg='';
 if(cur<0){
-h+=`<div style="text-align:center"><h1>Sổ hồng của chị</h1><div class="big">${f(S.reduce((s,b)=>s+have(b),0))}</div></div><div class="tiles">${S.map((b,i)=>`<button class="tile" data-open="${i}">${jar(b,i)}<b>${esc(b.t)} · ${pct(b)}%</b>${f(have(b))}</button>`).join('')}</div><div class="two"><button data-pop="bk">Sao lưu</button></div>
+h+=`<div style="text-align:center"><h1>Sổ hồng tiết kiệm</h1><div class="big">${f(S.reduce((s,b)=>s+have(b),0))}</div></div><div class="tiles">${S.map((b,i)=>`<button class="tile" data-open="${i}">${jar(b,i)}<b>${esc(b.t)} · ${pct(b)}%</b>${f(have(b))}</button>`).join('')}</div><div class="two"><button data-pop="bk">Sao lưu</button></div>
 <div id="gs" class="pop" hidden><div class="panel"><b>Google Sheet${U?' (đã kết nối)':''}</b><p id="st">${st}</p><input id="url" aria-label="Link Apps Script" placeholder="Dán link …/exec vào đây" value="${esc(U)}"><div class="acts"><button data-do="link">Kết nối</button><button data-shut="gs">Đóng</button></div></div></div>
 <div id="bk" class="pop" hidden><div class="panel bk"><div class="bkh"><b>Sao lưu dữ liệu</b><button class="x" data-shut="bk" aria-label="Đóng">✕</button></div>
 <section><h3><i>1</i>Cất số</h3><p>Bấm nút, rồi dán vào Zalo “Cloud của tôi”.</p><button class="pk" data-do="copy">Sao chép mã</button></section>
@@ -107,17 +111,17 @@ h+=`<div style="text-align:center"><h1>Sổ hồng của chị</h1><div class="b
 <button class="gsl" data-pop="gs">Tự lưu bằng Google Sheet${U?' <svg width="20" height="20" viewBox="0 0 24 24" role="img" aria-label="Đã kết nối" style="vertical-align:-4px;margin-left:4px"><circle cx="12" cy="12" r="12" fill="#1e9e55"/><path d="M6 12.5l4 4 8-9" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>':''}</button></div></div>`;
 }else{
 const b=S[cur];
-h+=`<div class="panel" style="--c:${esc(b.c)}"><button class="nhome" data-do="back"><svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8v9a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1z" fill="#fff" stroke="#4a1f30" stroke-width="2" stroke-linejoin="round"/></svg>Home</button><h1 style="margin-top:0">${ic(cur)}${esc(b.t)}</h1><div class="big">${f(have(b))}</div>trên ${f(goal(b))}${bar(b)}`;
-if(have(b)>=goal(b))h+='<p><b>Đủ mục tiêu rồi, chị giỏi quá!</b></p>';
+h+=`<div class="panel" style="--c:${esc(b.c)}"><button class="nhome" data-do="back"><svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8v9a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1z" fill="#fff" stroke="#4a1f30" stroke-width="2" stroke-linejoin="round"/></svg>Home</button><h1 style="margin-top:0">${ic(cur)}${esc(b.t)}</h1>${cur==2?pig(b):`<div class="big">${f(have(b))}</div>trên ${f(goal(b))}${bar(b)}`}`;
+if(have(b)>=goal(b))h+='<p><b>Đủ mục tiêu rồi, giỏi quá!</b></p>';
 if(b.card){
-if(canScratch(b))h+=`<p><b>Tuần ${b.on.length+1}: thẻ của chị đây</b></p><div style="position:relative;touch-action:none;user-select:none;-webkit-user-select:none"><div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:800;background:#fff;border-radius:14px">${f(nextValue(b)*1000)}</div><canvas id="cv" width="300" height="100" style="position:relative;display:block;width:100%;border-radius:14px;touch-action:none"></canvas></div>`;
-else if(b.on.length<52)h+='<p><b>Tuần này cào rồi. Thứ Hai tới chị quay lại nhé.</b></p>';
+if(canScratch(b))h+=`<p><b>Thẻ cào tuần ${b.on.length+1}</b></p><div style="position:relative;touch-action:none;user-select:none;-webkit-user-select:none"><div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:800;background:#fff;border-radius:14px">${f(nextValue(b)*1000)}</div><canvas id="cv" width="300" height="100" style="position:relative;display:block;width:100%;border-radius:14px;touch-action:none"></canvas></div>`;
+else if(b.on.length<52)h+='<p><b>Tuần này cào rồi. Thứ Hai tới quay lại nhé.</b></p>';
 h+=`<div class="grid">${Array.from({length:52},(_,i)=>`<div style="padding:9px 0;text-align:center;border-radius:10px;font-size:13px;border:2px solid ${i<b.on.length?'var(--c);background:#fff;font-weight:800':'#c5d3ce;background:#c5d3ce'}">${i<b.on.length?b.on[i]+'k':'T'+(i+1)}</div>`).join('')}</div>`;
 }else if(b.n){
 h+=`${b.on.length<100?'<button class="main" style="width:100%" data-do="pick">Bốc thăm một số</button>':''}${last?`<div style="text-align:center;margin-top:10px"><b>Bốc được</b><div style="font-size:44px;font-weight:800;line-height:1.15">${f(val1(b,last)*1000)}</div><b>Bỏ vào sổ nhé!</b></div>`:''}<div class="grid">${Array.from({length:100},(_,k)=>k+1).map(i=>{const on=b.on.includes(i);return `<div style="padding:8px 0;text-align:center;border-radius:20px;font-size:12px;font-weight:700;${i==last?'background:#ffd54a;box-shadow:0 0 0 3px #e0a000':on?'background:var(--c);color:#fff':'background:#f4eaed;color:#8a6b75'}">${on?'✓ ':''}${val1(b,i)}k</div>`}).join('')}</div>`;
 }else{
-h+=`<label>Số tiền<input id="v" inputmode="numeric" placeholder="50.000"></label><label>Ghi chú<input id="note" placeholder="${cur==2?'VD: nhịn trà sữa':'VD: lương tháng 12'}"></label><div class="acts"><button class="main" data-do="add">Bỏ vào sổ</button><button data-do="take">Rút ra</button></div>`;
-h+=b.log.map((x,i)=>`<div class="row"><span>${esc(x.note||(x.v>0?'Bỏ vào':'Rút ra'))}<br><small>${esc(x.d)}</small></span><b>${f(x.v)}</b><button data-del="${i}">Xóa</button></div>`).reverse().join('');
+h+=`${cur==2?'<div id="oth" hidden>':''}<label>Số tiền<input id="v" inputmode="numeric" placeholder="50.000"></label><label>Ghi chú<input id="note" placeholder="${cur==2?'VD: nhịn trà sữa':'VD: lương tháng 12'}"></label><div class="acts"><button class="main" data-do="add">Bỏ vào sổ</button><button data-do="take">Rút ra</button></div>${cur==2?'</div><details><summary>Lịch sử</summary>':''}`;
+h+=b.log.map((x,i)=>`<div class="row"><span>${esc(x.note||(x.v>0?'Bỏ vào':'Rút ra'))}<br><small>${esc(x.d)}</small></span><b>${f(x.v)}</b><button data-del="${i}">Xóa</button></div>`).reverse().join('');if(cur==2)h+='</details>';
 }
 h+=`<details><summary>Sửa / Reset cuốn này</summary><div><label style="display:block;margin-top:8px">Tên cuốn<input id="nt" value="${esc(b.t)}"></label><label>Tổng tiền mục tiêu<input id="ng" inputmode="numeric" value="${goal(b).toLocaleString('vi-VN')}"></label>${b.n?'<p><small>'+(b.card?'Thẻ đã cào':'Phong bì đã bỏ')+' giữ nguyên, phần còn lại tự chia cho đủ tổng mới.</small></p>':''}<button class="main" data-do="edit">Lưu</button></div>
 <div class="acts"><button data-do="ask" style="--c:#b3261e">Reset cuốn này</button></div><div id="rs" hidden style="border:1.5px solid #b3261e;border-radius:20px;padding:16px;--c:#b3261e"><b>Reset cuốn này?</b><p>Số đã để dành về 0 và làm lại từ đầu. Tên và mục tiêu giữ nguyên.</p><div class="acts"><button class="main" data-do="reset">Reset, làm lại từ 0</button><button data-do="no">Thôi</button></div></div></details></div>`;
@@ -131,6 +135,8 @@ if(d.open||d.do=='back'||d.do=='reset'||d.do=='edit')last=0;
 if(d.pop){if(d.pop=='gs')document.getElementById('bk').hidden=true;document.getElementById(d.pop).hidden=false}
 else if(d.shut){document.getElementById(d.shut).hidden=true}
 else if(d.open){cur=+d.open;draw();(document.getElementById('app').scrollTop=0)}
+else if(d.feed){if(Date.now()-picked<800)return;picked=Date.now();b.log.push({v:d.feed*1000,note:'Cho heo ăn',d:new Date().toLocaleDateString('vi-VN')});save()}
+else if(d.do=='other'){const o=document.getElementById('oth');o.hidden=!o.hidden}
 else if(d.cell){const i=+d.cell;b.on=b.on.includes(i)?b.on.filter(x=>x!==i):[...b.on,i];save()}
 else if(d.del){if(t.textContent=='Xóa'){t.textContent='Xóa thật?';return}b.log.splice(+d.del,1);save()}
 else if(d.do=='back'){cur=-1;draw();(document.getElementById('app').scrollTop=0)}
@@ -143,7 +149,7 @@ else if(d.do=='ask'||d.do=='no'){document.getElementById('rs').hidden=d.do=='no'
 else if(d.do=='reset'){reset(b);save();(document.getElementById('app').scrollTop=0)}
 else if(d.do=='link'){connect(t)}
 else if(d.do=='copy'){const s=JSON.stringify(S),c=document.getElementById('code');c.value=s;navigator.clipboard?.writeText(s).then(()=>t.textContent='Đã sao chép',()=>{c.select();t.textContent='Giữ vào ô dưới để chép'})}
-else if(d.do=='restore'){try{const s=JSON.parse(val('code'));if(!valid(s))throw 0;S=s;fix();save()}catch(x){t.textContent='Mã không đúng, chị dán lại'}}
+else if(d.do=='restore'){try{const s=JSON.parse(val('code'));if(!valid(s))throw 0;S=s;fix();save()}catch(x){t.textContent='Mã không đúng, dán lại nhé'}}
 };
 draw();if(get('tk_dirty'))push();
 </script></body></html>
