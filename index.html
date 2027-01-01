@@ -46,6 +46,7 @@ body{position:fixed;inset:0;max-width:none;min-height:0;padding:0;margin:0}
 .panel details[open]:last-of-type>summary::before{left:-10px;background:radial-gradient(circle at 0 0,transparent 9.5px,#fff0f4 10px)}
 .panel summary{list-style:none;background:#fff0f4;border-radius:18px;min-height:44px;padding:0;display:flex;align-items:center;justify-content:center;font-size:15px}.panel summary::-webkit-details-marker{display:none}
 .g52{grid-template-columns:repeat(10,1fr);gap:3px;margin-top:8px}.g52 div{padding:4px 0!important;font-size:10px!important;border-radius:7px!important;border-width:1px!important}
+.pop.mid{display:flex;align-items:center;text-align:center}.pop.mid>div{width:100%}.mid .acts{flex-direction:column}
 </style></head><body><div id="app"></div>
 <script>
 const K='tietkiem_v1';
@@ -148,8 +149,8 @@ h+=`${mai(b)}${b.on.length<100?'<button class="main" style="display:block;margin
 h+=`${cur!=1?'<div id="oth" hidden>':''}<label>Số tiền<input id="v" inputmode="numeric" placeholder="50.000"></label><label>Ghi chú<input id="note" placeholder="${cur==2?'VD: nhịn trà sữa':'VD: lương tháng 12'}"></label><div class="acts"><button class="main" data-do="add">Bỏ vào sổ</button><button data-do="take">Rút ra</button></div>${cur!=1?'</div><details name="muc"><summary>📒 Lịch sử</summary><div class="bd">':''}`;
 h+=b.log.map((x,i)=>`<div class="row"><span>${esc(x.note||(x.v>0?'Bỏ vào':'Rút ra'))}<br><small>${esc(x.d)}</small></span><b>${f(x.v)}</b><button data-del="${i}">Xóa</button></div>`).reverse().join('');h+='</div></details>';
 }
-h+=`<details name="muc"><summary>⚙️ Sửa / Reset</summary><div class="bd"><div><label style="display:block;margin-top:8px">Tên cuốn<input id="nt" value="${esc(b.t)}"></label><label>Tổng tiền mục tiêu<input id="ng" inputmode="numeric" value="${goal(b).toLocaleString('vi-VN')}"></label>${b.n?'<p><small>'+(b.card?'Thẻ đã cào':'Phong bì đã bỏ')+' giữ nguyên, phần còn lại tự chia cho đủ tổng mới.</small></p>':''}<button class="main" data-do="edit">Lưu</button></div>
-<div class="acts"><button data-do="ask" style="--c:#b3261e">Reset cuốn này</button></div><div id="rs" hidden style="border:1.5px solid #b3261e;border-radius:20px;padding:16px;--c:#b3261e"><b>Reset cuốn này?</b><p>Số đã để dành về 0 và làm lại từ đầu. Tên và mục tiêu giữ nguyên.</p><div class="acts"><button class="main" data-do="reset">Reset, làm lại từ 0</button><button data-do="no">Thôi</button></div></div></div></details></div>`;
+h+=`<details name="muc"><summary>⚙️ Sửa / Reset</summary><div class="bd"><div><label style="display:block;margin-top:8px">Tên cuốn<input id="nt" value="${esc(b.t)}"></label><label>Tổng tiền mục tiêu<input id="ng" inputmode="numeric" value="${goal(b).toLocaleString('vi-VN')}"></label>${b.n?'<p><small>'+(b.card?'Thẻ đã cào':'Bao đã hái')+' giữ nguyên, phần còn lại tự chia cho đủ tổng mới.</small></p>':''}<button class="main" data-do="edit">Lưu</button></div>
+<div class="acts"><button data-do="ask" style="--c:#b3261e">Reset cuốn này</button></div><div id="rs" hidden class="pop mid" style="--c:#b3261e"><div class="panel"><b style="font-size:22px">Reset cuốn này?</b><p>Số đã để dành về 0 và làm lại từ đầu. Tên và mục tiêu giữ nguyên.</p><div class="acts"><button class="main" data-do="reset">Reset, làm lại từ 0</button><button data-do="no">Thôi</button></div></div></div></div></details></div>`;
 }
 a.className=cur<0?'home':'';a.innerHTML=h;if(cur==1)scratch()}
 const val=id=>document.getElementById(id).value;
